@@ -42,12 +42,12 @@ async function main() {
   const today = dateOnly(new Date());
 
   const customers = [
-    { full_name: 'Ravi Kumar', mobile: '9876543210', address: '12 Anna Nagar, Chennai', city: 'Chennai', pincode: '600040', aadhaar: '123456789012', pan: 'ABCDE1234F', kyc_status: 'verified', nominee_name: 'Meena Kumar', nominee_mobile: '9876500000', nominee_relation: 'Spouse', guarantor_name: 'Suresh Kumar', guarantor_mobile: '9876511111', guarantor_address: '5 Mount Road, Chennai', guarantor_relation: 'Brother', notes: 'Good repayment history' },
-    { full_name: 'Priya Sharma', mobile: '9123456780', address: '45 T Nagar, Chennai', city: 'Chennai', pincode: '600017', aadhaar: '234567890123', pan: 'BCDEF2345G', kyc_status: 'verified', nominee_name: 'Anil Sharma', nominee_mobile: '9123400000', nominee_relation: 'Husband' },
-    { full_name: 'Mohammed Ali', mobile: '9988776655', address: '8 Triplicane, Chennai', city: 'Chennai', pincode: '600005', aadhaar: '345678901234', pan: 'CDEFG3456H', kyc_status: 'pending' },
-    { full_name: 'Lakshmi Venkat', mobile: '9000012345', address: '22 Adyar, Chennai', city: 'Chennai', pincode: '600020', aadhaar: '456789012345', pan: 'DEFGH4567I', kyc_status: 'verified' },
-    { full_name: 'Karthik Rajan', mobile: '9876001122', address: '7 Velachery, Chennai', city: 'Chennai', pincode: '600042', aadhaar: '567890123456', pan: 'EFGHI5678J', kyc_status: 'rejected', notes: 'PAN mismatch' },
-    { full_name: 'Anitha Devi', mobile: '9765432109', address: '33 Porur, Chennai', city: 'Chennai', pincode: '600116', aadhaar: '678901234567', pan: 'FGHIJ6789K', kyc_status: 'verified' },
+    { full_name: 'Ravi Kumar', mobile: '9000000000', address: '12 Anna Nagar, Chennai', city: 'Chennai', pincode: '600040', aadhaar: '123456789012', pan: 'ABCDE1234F', kyc_status: 'verified', nominee_name: 'Meena Kumar', nominee_mobile: '9000000000', nominee_relation: 'Spouse', guarantor_name: 'Suresh Kumar', guarantor_mobile: '9000000000', guarantor_address: '5 Mount Road, Chennai', guarantor_relation: 'Brother', notes: 'Good repayment history' },
+    { full_name: 'Priya Sharma', mobile: '9000000000', address: '45 T Nagar, Chennai', city: 'Chennai', pincode: '600017', aadhaar: '234567890123', pan: 'BCDEF2345G', kyc_status: 'verified', nominee_name: 'Anil Sharma', nominee_mobile: '9000000000', nominee_relation: 'Husband' },
+    { full_name: 'Mohammed Ali', mobile: '9000000000', address: '8 Triplicane, Chennai', city: 'Chennai', pincode: '600005', aadhaar: '345678901234', pan: 'CDEFG3456H', kyc_status: 'pending' },
+    { full_name: 'Lakshmi Venkat', mobile: '9000000000', address: '22 Adyar, Chennai', city: 'Chennai', pincode: '600020', aadhaar: '456789012345', pan: 'DEFGH4567I', kyc_status: 'verified' },
+    { full_name: 'Karthik Rajan', mobile: '9000000000', address: '7 Velachery, Chennai', city: 'Chennai', pincode: '600042', aadhaar: '567890123456', pan: 'EFGHI5678J', kyc_status: 'rejected', notes: 'PAN mismatch' },
+    { full_name: 'Anitha Devi', mobile: '9000000000', address: '33 Porur, Chennai', city: 'Chennai', pincode: '600116', aadhaar: '678901234567', pan: 'FGHIJ6789K', kyc_status: 'verified' },
   ];
 
   const custIds = [];
