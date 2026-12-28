@@ -1,0 +1,29 @@
+{
+  "name": "financepro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FinancePro - multi-platform finance management system for lending businesses",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,green \"npm run dev -w @financepro/api\" \"npm run dev -w @financepro/web\"",
+    "dev:api": "npm run dev -w @financepro/api",
+    "dev:web": "npm run dev -w @financepro/web",
+    "dev:desktop": "npm run start -w financepro-desktop",
+    "dev:mobile": "npm run start -w financepro-mobile",
+    "build": "npm run build -w @financepro/api && npm run build -w @financepro/web",
+    "typecheck": "npm run typecheck -w @financepro/api && npm run typecheck -w @financepro/web",
+    "start": "concurrently -n API,WEB -c cyan,green \"npm run start -w @financepro/api\" \"npm run preview -w @financepro/web\"",
+    "backup": "npm run backup -w @financepro/api",
+    "restore": "npm run restore -w @financepro/api",
+    "seed:sample": "node scripts/seed-sample.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

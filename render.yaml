@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: financepro-api
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install && npm run typecheck -w @financepro/api
+    startCommand: npm run start -w @financepro/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: WEB_ORIGINS
+        value: https://your-frontend.vercel.app
+      - key: ALLOW_VERCEL_PREVIEWS
+        value: "true"
+      - key: AUTO_BACKUP_HOURS
+        value: "24"
+      - key: SEED_ADMIN_EMAIL
+        value: admin@financepro.local
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_NAME
+        value: System Administrator
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_API_VERSION
+        value: v20.0

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+apps/api/data/
+apps/api/data-*/
+apps/api/apps/
+apps/mobile/.expo/
+apps/mobile/android/app/debug.keystore
+apps/desktop/node_modules/
+apps/mobile/node_modules/
+.env
+apps/api/.env
+apps/web/.env
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+{
+  "name": "financepro-desktop",
+  "version": "1.0.0",
+  "description": "FinancePro Windows desktop shell",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "dependencies": {
+    "electron": "^33.4.11"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}
