@@ -1,22 +1,130 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { PGlite } from '@electric-sql/pglite';
+import type { PGlite } from '@electric-sql/pglite';
+import pg from 'pg';
 import bcrypt from 'bcryptjs';
 import { API_ROOT, DB_DIR, NODE_ENV, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD } from './config.js';
 import { newId } from './lib/util.js';
 
-export type Db = PGlite;
-export type Tx = Parameters<Parameters<PGlite['transaction']>[0]>[0];
-export type Queryable = Pick<PGlite, 'query'>;
+export interface QueryResult<T = any> {
+  rows: T[];
+  affectedRows?: number;
+  rowCount?: number | null;
+}
 
-export const db = new PGlite(DB_DIR);
+export interface Queryable {
+  query<T = any>(sql: string, params?: any[]): Promise<QueryResult<T>>;
+}
+
+export interface Tx extends Queryable {
+  exec(sql: string): Promise<void>;
+}
+
+export interface Db extends Tx {
+  transaction<T>(fn: (t: Tx) => Promise<T>): Promise<T>;
+  close(): Promise<void>;
+}
+
+const DATABASE_URL = process.env.DATABASE_URL?.trim() || '';
+
+function mapPgResult<T>(r: pg.QueryResult<any>): QueryResult<T> {
+  return {
+    rows: r.rows as T[],
+    affectedRows: r.rowCount ?? 0,
+    rowCount: r.rowCount,
+  };
+}
+
+function createPgDb(connectionString: string): Db {
+  // Keep SQL DATE values as YYYY-MM-DD strings so local timezone offsets never shift dates.
+  pg.types.setTypeParser(1082, (val: string) => val);
+  const useSsl = !/localhost|127\.0\.0\.1|sslmode=disable/i.test(connectionString);
+  const pool = new pg.Pool({
+    connectionString,
+    max: 10,
+    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
+  pool.on('connect', (client) => {
+    void client.query("SET TIME ZONE 'Asia/Kolkata'").catch(() => {});
+  });
+
+  const wrapClient = (client: pg.PoolClient): Tx => ({
+    query: async <T = any>(sql: string, params?: any[]) => mapPgResult<T>(await client.query(sql, params)),
+    exec: async (sql: string) => {
+      await client.query(sql);
+    },
+  });
+
+  return {
+    query: async <T = any>(sql: string, params?: any[]) => mapPgResult<T>(await pool.query(sql, params)),
+    exec: async (sql: string) => {
+      await pool.query(sql);
+    },
+    transaction: async <T>(fn: (t: Tx) => Promise<T>): Promise<T> => {
+      const client = await pool.connect();
+      try {
+        await client.query("SET TIME ZONE 'Asia/Kolkata'");
+        await client.query('BEGIN');
+        const res = await fn(wrapClient(client));
+        await client.query('COMMIT');
+        return res;
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
+    close: () => pool.end(),
+  };
+}
+
+function createPgliteDb(): { db: Db; waitReady: () => Promise<void> } {
+  let instance: PGlite | null = null;
+  const getInstance = async (): Promise<PGlite> => {
+    if (!instance) {
+      const { PGlite: PGliteCtor } = await import('@electric-sql/pglite');
+      instance = new PGliteCtor(DB_DIR);
+      await instance.waitReady;
+    }
+    return instance;
+  };
+  return {
+    waitReady: async () => {
+      await getInstance();
+    },
+    db: {
+      query: async <T = any>(sql: string, params?: any[]) => {
+        const p = await getInstance();
+        return p.query<T>(sql, params);
+      },
+      exec: async (sql: string) => {
+        const p = await getInstance();
+        await p.exec(sql);
+      },
+      transaction: async <T>(fn: (t: Tx) => Promise<T>): Promise<T> => {
+        const p = await getInstance();
+        return p.transaction(async (t) => fn({
+          query: <R = any>(sql: string, params?: any[]) => t.query<R>(sql, params),
+          exec: async (sql: string) => { await t.exec(sql); },
+        }));
+      },
+      close: async () => {
+        if (instance) await instance.close();
+      },
+    },
+  };
+}
+
+const pgliteHolder = DATABASE_URL ? null : createPgliteDb();
+export const db: Db = DATABASE_URL ? createPgDb(DATABASE_URL) : pgliteHolder!.db;
 
 let readyPromise: Promise<void> | null = null;
 
 export function initDb(): Promise<void> {
   if (!readyPromise) {
     readyPromise = (async () => {
-      await db.waitReady;
+      if (pgliteHolder) await pgliteHolder.waitReady();
       await db.exec("SET TIME ZONE 'Asia/Kolkata'");
       const schemaPath = path.join(API_ROOT, 'src', 'schema.sql');
       const schema = fs.readFileSync(schemaPath, 'utf8');

@@ -98,7 +98,7 @@ router.get(
     const uploads = fs.readdirSync(UPLOAD_DIR);
     res.json({
       environment: NODE_ENV,
-      database: 'PostgreSQL (PGlite embedded engine)',
+      database: process.env.DATABASE_URL ? 'PostgreSQL (external)' : 'PostgreSQL (PGlite embedded engine)',
       database_size: dbSize.rows[0].size,
       counts,
       upload_files: uploads.length,
