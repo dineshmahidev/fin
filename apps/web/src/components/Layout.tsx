@@ -51,7 +51,7 @@ export default function Layout() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="icon-btn mobile-only" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
+        <button className="icon-btn mobile-only" aria-label="Open menu" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
         <div className="topbar-title-block">
           <img src="/icons/launchpad.png" width={28} height={28} alt="" className="nav-icon-img" />
           <div>
@@ -68,10 +68,10 @@ export default function Layout() {
             <div className="avatar">{user?.name?.charAt(0) || 'U'}</div>
             <span className="topbar-profile-name">{user?.name?.split(' ')[0] || 'User'}</span>
           </button>
-          <button className="icon-btn" onClick={() => setLang(lang === 'en' ? 'ta' : 'en')} title={t('language')}>
+          <button className="icon-btn topbar-hide-mobile" onClick={() => setLang(lang === 'en' ? 'ta' : 'en')} title={t('language')}>
             <img src="/icons/globe.png" width={18} height={18} alt="" className="nav-icon-img" /><span className="icon-label">{lang.toUpperCase()}</span>
           </button>
-          <button className="icon-btn" onClick={toggle} title={t('theme')}>
+          <button className="icon-btn topbar-hide-mobile" onClick={toggle} title={t('theme')}>
             {theme === 'light' ? <Moon size={18} /> : <img src="/icons/sun.png" width={18} height={18} alt="" className="nav-icon-img" />}
           </button>
           <button className="icon-btn badge-host" onClick={() => navigate('/notifications')} title={t('notifications')}>

@@ -61,7 +61,7 @@ export default function Dashboard() {
             <p className="hero-sub">{user?.role} · Lending dashboard</p>
           </div>
           <div className="hero-lottie">
-            <Lottie src={animationData} loop autoplay style={{ width: 360, height: 360 }} />
+            <Lottie src={animationData} loop autoplay style={{ width: '100%', height: '100%' }} />
           </div>
         </div>
         <div className="hero-side">
