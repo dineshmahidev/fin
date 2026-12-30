@@ -84,9 +84,18 @@ export default function Layout() {
           <button className="icon-btn topbar-hide-mobile" onClick={toggle} title={t('theme')}>
             {theme === 'light' ? <Moon size={18} /> : <img src="/icons/sun.png" width={18} height={18} alt="" className="nav-icon-img" />}
           </button>
-          <button className="icon-btn badge-host" onClick={() => navigate('/notifications')} title={t('notifications')}>
+          <button className="icon-btn badge-host" onClick={() => navigate('/notifications')} title={t('notifications')} aria-label={t('notifications')}>
             <img src="/icons/bell.png" width={18} height={18} alt="" className="nav-icon-img" />
             {unread > 0 && <span className="badge-dot">{unread > 9 ? '9+' : unread}</span>}
+          </button>
+          <button
+            className="icon-btn topbar-logout-btn"
+            onClick={() => { logout(); navigate('/login'); }}
+            title={t('signOut')}
+            aria-label={t('signOut')}
+          >
+            <img src="/icons/log-out.png" width={18} height={18} alt="" className="nav-icon-img" />
+            <span className="icon-label topbar-hide-mobile">{t('signOut')}</span>
           </button>
         </div>
       </header>
@@ -101,6 +110,17 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
+          <div className="sidebar-footer">
+            <button
+              type="button"
+              className="nav-link sidebar-logout"
+              onClick={() => { setMobileOpen(false); logout(); navigate('/login'); }}
+              title={t('signOut')}
+            >
+              <img src="/icons/log-out.png" width={20} height={20} alt="" className="nav-icon-img" />
+              <span>{t('signOut')}</span>
+            </button>
+          </div>
         </aside>
         <main className="content">
           <Outlet />
