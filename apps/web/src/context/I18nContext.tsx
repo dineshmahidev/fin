@@ -45,10 +45,13 @@ const translations: Record<Lang, Record<string, string>> = {
 const I18nContext = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string } | null>(null);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('financepro_lang') as Lang) || 'en');
+  const [lang, setLang] = useState<Lang>(() => {
+    localStorage.removeItem('financepro_lang');
+    return 'en';
+  });
   const value = {
     lang,
-    setLang: (l: Lang) => { localStorage.setItem('financepro_lang', l); setLang(l); },
+    setLang: (l: Lang) => { setLang(l); },
     t: (k: string) => translations[lang][k] || translations.en[k] || k,
   };
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
