@@ -3,8 +3,8 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { JWT_EXPIRES_IN, JWT_SECRET } from '../config.js';
-import { db, tx } from '../db.js';
-import { asyncHandler, HttpError, newId, parseBody } from '../lib/util.js';
+import { db } from '../db.js';
+import { asyncHandler, HttpError, parseBody } from '../lib/util.js';
 import { requireAuth, type AuthedRequest } from '../middleware/auth.js';
 import { clientIp, writeAudit } from '../lib/audit.js';
 
@@ -47,7 +47,7 @@ router.post(
         role: user.role,
         branchId: user.branch_id,
         branchName: user.branch_name,
-        mustChangePassword: Boolean(user.must_change_password),
+        mustChangePassword: false,
       },
     });
   })
@@ -65,34 +65,17 @@ router.get(
     const u = r.rows[0];
     res.json({
       id: u.id, name: u.name, email: u.email, mobile: u.mobile || '', role: u.role,
-      branchId: u.branch_id, branchName: u.branch_name, mustChangePassword: Boolean(u.must_change_password),
+      branchId: u.branch_id, branchName: u.branch_name, mustChangePassword: false,
       lastLoginAt: u.last_login_at,
     });
   })
 );
 
-const changeSchema = z.object({
-  currentPassword: z.string().min(1),
-  newPassword: z.string().min(8, 'New password must be at least 8 characters').max(128),
-});
-
 router.post(
   '/change-password',
   requireAuth,
-  asyncHandler(async (req: AuthedRequest, res) => {
-    const body = parseBody(changeSchema, req.body);
-    if (!/[A-Za-z]/.test(body.newPassword) || !/\d/.test(body.newPassword)) {
-      throw new HttpError(400, 'New password must include letters and numbers');
-    }
-    const r = await db.query<{ password_hash: string }>('SELECT password_hash FROM users WHERE id = $1', [req.user!.id]);
-    const ok = await bcrypt.compare(body.currentPassword, r.rows[0].password_hash);
-    if (!ok) throw new HttpError(400, 'Current password is incorrect');
-    const hash = await bcrypt.hash(body.newPassword, 12);
-    await tx(async (t) => {
-      await t.query('UPDATE users SET password_hash = $1, must_change_password = false, updated_at = now() WHERE id = $2', [hash, req.user!.id]);
-      await writeAudit(t, req.user!, 'auth.change_password', 'user', req.user!.id, {}, clientIp(req));
-    });
-    res.json({ ok: true });
+  asyncHandler(async (_req: AuthedRequest, _res) => {
+    throw new HttpError(403, 'Password changes are disabled in demo mode.');
   })
 );
 

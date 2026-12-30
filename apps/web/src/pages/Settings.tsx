@@ -1,31 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { useTheme } from '../context/ThemeContext';
-import { useToast } from '../context/ToastContext';
-import { Button, Input, Card } from '../components/ui';
+import { Button, Card } from '../components/ui';
 
 export default function Settings() {
-  const { user, changePassword } = useAuth();
+  const { user } = useAuth();
   const { t, lang, setLang } = useI18n();
   const { theme, setTheme } = useTheme();
-  const toast = useToast();
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [saving, setSaving] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (next !== confirm) { toast.push('New passwords do not match', 'error'); return; }
-    setSaving(true);
-    try {
-      await changePassword(current, next);
-      toast.push('Password changed', 'success');
-      setCurrent(''); setNext(''); setConfirm('');
-    } catch (err: any) { toast.push(err.message, 'error'); }
-    finally { setSaving(false); }
-  };
 
   return (
     <div className="page">
@@ -65,15 +47,9 @@ export default function Settings() {
       </div>
 
       <Card title={t('changePassword')}>
-        {user?.mustChangePassword && <div className="info-box">You must change your temporary password before continuing.</div>}
-        <form onSubmit={submit} className="form-grid">
-          <Input label={t('currentPassword')} type="password" value={current} onChange={(e: any) => setCurrent(e.target.value)} required />
-          <Input label={t('newPassword')} type="password" value={next} onChange={(e: any) => setNext(e.target.value)} required />
-          <Input label={t('confirmPassword')} type="password" value={confirm} onChange={(e: any) => setConfirm(e.target.value)} required />
-          <div className="form-actions span-2">
-            <Button type="submit" loading={saving}>{t('changePassword')}</Button>
-          </div>
-        </form>
+        <div className="info-box">
+          Demo mode: password changes are disabled so shared demo accounts remain usable for every visitor.
+        </div>
       </Card>
     </div>
   );

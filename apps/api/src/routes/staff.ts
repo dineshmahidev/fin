@@ -138,18 +138,8 @@ router.put(
 router.post(
   '/staff/:id/reset-password',
   allowRoles('admin'),
-  asyncHandler(async (req: AuthedRequest, res) => {
-    const body = parseBody(z.object({ newPassword: passwordSchema.optional() }), req.body || {});
-    const existing = await db.query<any>('SELECT id, name, email FROM users WHERE id = $1', [req.params.id]);
-    if (!existing.rows[0]) throw notFound('Staff account not found');
-    const tempPassword = body.newPassword || `Fp@${crypto.randomBytes(5).toString('base64url').replace(/[^A-Za-z0-9]/g, 'x')}${Math.floor(10 + Math.random() * 89)}`;
-    const hash = await bcrypt.hash(tempPassword, 12);
-    await tx(async (t) => {
-      await t.query('UPDATE users SET password_hash=$1, must_change_password=true, updated_at=now() WHERE id=$2', [hash, req.params.id]);
-      await writeAudit(t, req.user!, 'staff.password_reset', 'user', String(req.params.id), { email: existing.rows[0].email }, clientIp(req));
-    });
-    emitUser('force:logout', String(req.params.id), {});
-    res.json({ ok: true, temporaryPassword: tempPassword, message: 'Password reset. Share the temporary password securely. The user must change it at next sign in.' });
+  asyncHandler(async (_req: AuthedRequest, _res) => {
+    throw new HttpError(403, 'Password resets are disabled in demo mode.');
   })
 );
 

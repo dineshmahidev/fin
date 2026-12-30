@@ -154,10 +154,11 @@ async function seedDefaults() {
     const hash = await bcrypt.hash(SEED_ADMIN_PASSWORD, 12);
     await db.query(
       `INSERT INTO users (id, branch_id, name, email, mobile, password_hash, role, must_change_password)
-       VALUES ($1,$2,$3,$4,$5,$6,'admin',$7)`,
-      [newId(), branchId, 'System Administrator', SEED_ADMIN_EMAIL.toLowerCase(), '', hash, NODE_ENV === 'production']
+       VALUES ($1,$2,$3,$4,$5,$6,'admin',false)`,
+      [newId(), branchId, 'System Administrator', SEED_ADMIN_EMAIL.toLowerCase(), '', hash]
     );
   }
+  await db.query('UPDATE users SET must_change_password = false WHERE must_change_password = true');
 
   const staffCount = await db.query<{ c: number }>('SELECT COUNT(*)::int AS c FROM users');
   const seedDemoStaff = process.env.SEED_DEMO_STAFF === 'true' || (NODE_ENV !== 'production' && process.env.SEED_DEMO_STAFF !== 'false');

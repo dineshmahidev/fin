@@ -23,7 +23,6 @@ function Protected({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="boot"><div className="spinner-wrap"><div className="spin" /></div></div>;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.mustChangePassword && window.location.pathname !== '/settings') return <Navigate to="/settings" replace />;
   return <>{children}</>;
 }
 

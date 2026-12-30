@@ -53,7 +53,17 @@ export default function Layout() {
       <header className="topbar">
         <button className="icon-btn mobile-only" aria-label="Open menu" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
         <div className="topbar-title-block">
-          <img src="/icons/launchpad.png" width={28} height={28} alt="" className="nav-icon-img" />
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" className="topbar-brand-svg">
+            <defs>
+              <linearGradient id="fpTopGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#4CC2FF" />
+                <stop offset="100%" stopColor="#0078D4" />
+              </linearGradient>
+            </defs>
+            <rect width="32" height="32" rx="9" fill="url(#fpTopGrad)" />
+            <path d="M9 22V15.5M16 22V10M23 22V13.5" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+            <circle cx="16" cy="7" r="1.5" fill="#FFFFFF" />
+          </svg>
           <div>
             <div className="topbar-subtitle">Dashboard</div>
             <div className="topbar-title">FinancePro</div>
